@@ -12,6 +12,19 @@ A complete working app to start from is [docs/example-app](docs/example-app).
 Two real apps: [spotenergy](spotenergy) (fetches prices, draws a bar graph)
 and [powerflow](powerflow) (Home Assistant entities, moving dots).
 
+## Before opening a pull request
+
+- **The app must have run on a real Toon** (see
+  [docs/trying-an-app.md](docs/trying-an-app.md)); on a Toon 2 and a Toon 1
+  when possible. `node --check` is not a test of what it shows. If it has
+  not run on a Toon, help the person try it first instead of opening the PR.
+- **It should be useful for other ReToon users too**, not only for one
+  person's own setup: give it settings instead of fixed entities, names or
+  addresses.
+- **One app or one change per PR.** A change that needs something new in
+  ReToon itself (a new `retoon.*` function, a manifest field) is an issue in
+  ToonSoftwareCollective/ReToon first, not a PR here.
+
 ## Hard rules
 
 1. An app is one folder, `<id>/`, with `manifest.json` and one JavaScript
@@ -28,7 +41,9 @@ and [powerflow](powerflow) (Home Assistant entities, moving dots).
    `String`, `RegExp`, `Map`, `Set`, `Promise`, `async`/`await`).
 4. Every call into the app (start, a draw function, a callback) must finish
    within **2 seconds**; memory is limited to **24 MB**. Never loop waiting
-   for something; use `await` or a timer.
+   for something; use `await` or a timer. From ReToon 1.89 an app has at
+   most **64 timers**, **4 fetches at a time** and **64 pictures**; past
+   that the call throws a `RangeError`. Clear timers you no longer need.
 5. **Never fetch inside a draw function.** Fetch on a timer, keep the result
    in a variable, call `retoon.update()`, and draw from the variable.
 6. Draw functions must work with no data yet (show "Loading…" or "-") and
@@ -70,7 +85,8 @@ pixels, 60–520, default 150), `settings`, `services` (level 7: the Home
 Assistant services the app calls with `retoon.call`, as `"domain.service"`
 or `"domain.*"`; list only what it needs, the user sees the list),
 `cameras` (level 8: the Home Assistant cameras the app shows with
-`el.image({ camera })`, `"camera.door"` or `"camera.*"` for any, as when the
+`el.image({ camera })`, `"camera.door"` or `"camera.*"` for any (level 15: also
+`"image.qr"` or `"image.*"`), as when the
 user picks the camera in the settings), `cardSettings` (level 10: settings
 per card, same format as `settings`, no `secret`; see below).
 
@@ -99,7 +115,8 @@ rest stays in `settings`, set once under Apps. The app reads them from
 retoon.tile(fn)            fn(el, card): draw the card. card = the card's JSON from the page;
                            card.settings = the app's settings with this card's own over them (level 10)
 retoon.screen(fn)          fn(el, card): draw the full screen (optional; without it a tap does
-                           nothing); card = the card that was tapped, as for retoon.tile (level 10)
+                           nothing); card = the card that was tapped, as for retoon.tile (level 10);
+                           from 1.92 such a card shows small expand arrows in its top right corner
 retoon.update()            redraw the card(s) and the open full screen, soon (async)
 retoon.settings            object: saved settings over the manifest's defaults, by key
 retoon.onSettings(fn)      fn(): the user saved new settings (retoon.settings has them)
@@ -269,6 +286,8 @@ cards are dark grey (`card`).
   `card.settings`; `retoon.screen`'s fn gets the tapped card too.
 - 11 (ReToon 1.59): `el.image` also decodes GIF pictures, including animation.
 - 12 (ReToon 1.66): `el.arc`, a part of a ring as one object.
+- 15 (ReToon 1.93): `el.image({ camera })` also takes a Home Assistant image
+  entity (`image.*`, in the manifest's `cameras`), as a still picture.
 
 ## The shape of an app
 

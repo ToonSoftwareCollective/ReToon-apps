@@ -14,6 +14,11 @@ Apps run inside the Toon's screen program, in QuickJS (modern JavaScript,
 ES2023). Each app has its own JavaScript runtime:
 
 - 24 MB of memory, and at most 2 seconds for each call into the app.
+- From ReToon 1.89: at most 64 timers, 4 `retoon.fetch` requests at a time
+  and 64 pictures (`el.image`) per app, and 32 different pictures on the
+  whole Toon. Past a limit the call throws an error (a `RangeError`), so the
+  app can catch it. Pictures are decoded one at a time on a Toon 1 and two at
+  a time on a Toon 2; the others wait their turn.
 - One file of code: there is no `import`, `require` or `export`, and no
   second file can be loaded.
 - No browser: no DOM, no `window`, no `fetch`, no `localStorage`, no `Intl`.
@@ -64,7 +69,7 @@ The folder name is the app's `id`: lower case letters, digits and `-`.
 | `tile.height` | The card's height in screen pixels (60–520, default 150). A page can override it with `"height"` on the card |
 | `settings` | What the user can set in the web interface, see below |
 | `services` | The Home Assistant services the app calls with `retoon.call` (level 7), for example `["media_player.join", "media_player.unjoin"]`, or `["media_player.*"]` for a whole domain. Other services are refused. The web interface shows the list with the app, also before it is installed, so list only what the app needs |
-| `cameras` | The Home Assistant cameras the app shows with `el.image({ camera })` (level 8), for example `["camera.door"]`, or `["camera.*"]` for any camera, as when the user picks it in the settings. Other cameras are refused; the web interface shows the list with the app |
+| `cameras` | The Home Assistant cameras the app shows with `el.image({ camera })` (level 8), for example `["camera.door"]`, or `["camera.*"]` for any camera, as when the user picks it in the settings. From level 15 also Home Assistant image entities, `"image.guest_wifi"` or `"image.*"` for any. Other cameras and images are refused; the web interface shows the list with the app |
 | `cardSettings` | Settings per card (level 10), see [Settings per card](#settings-per-card) |
 
 ### Settings
@@ -86,6 +91,31 @@ The web interface makes a form from `settings`. The values are in
 `units` (with `entity` and `entities`) limits the picker to entities in those
 units, e.g. `["W", "kW"]`. See `powerflow/manifest.json` for an `entities`
 setting with fields.
+
+From level 14, a long list of settings can be put in order (in `settings`
+and in `cardSettings`):
+
+- `{ "type": "section", "label": "Camera", "collapsed": true }` starts a
+  group under a heading, up to the next section. The heading folds the
+  group open and shut; `collapsed` starts it shut. A section has no `key`
+  and no value.
+- `"showIf": { "kind": "camera" }` on a setting shows it only while the
+  setting `kind` has that value. A list allows more values
+  (`{ "kind": ["camera", "mosaic"] }`), and with more keys all must match.
+  `true`/`false` work for a `bool`. On a section it hides the whole group.
+  In `cardSettings` it may also name one of the app's own `settings`.
+  A hidden setting keeps its value.
+
+```json
+"cardSettings": [
+	{ "key": "kind", "label": "Card type", "type": "select", "options": ["sensor", "camera"], "default": "sensor" },
+	{ "type": "section", "label": "Camera", "showIf": { "kind": "camera" } },
+	{ "key": "camera", "label": "Camera", "type": "entity", "default": "" }
+]
+```
+
+Older ReToon versions show a section as an empty field, so an app that uses
+them needs `"api": 14`.
 
 ### Settings per card
 
@@ -144,10 +174,11 @@ be drawn.
 | | |
 |---|---|
 | `retoon.tile(fn)` | `fn(el, card)` draws the card. `card` is the card's configuration from the page (`{ type, app, height, ... }`); from level 10 `card.settings` is the app's settings with this card's own over them (see [Settings per card](#settings-per-card)) |
-| `retoon.screen(fn)` | `fn(el, card)` draws the full screen. Without it, tapping the card does nothing. The screen has the app's name and a Close button above the drawing area. `card` (level 10): the card that was tapped, with its `settings` as for `retoon.tile` |
+| `retoon.screen(fn)` | `fn(el, card)` draws the full screen. Without it, tapping the card does nothing. The screen has the app's name and a Close button above the drawing area. From ReToon 1.92 a card that opens a screen shows small expand arrows in its top right corner, in the card's edge; keep the very corner free. `card` (level 10): the card that was tapped, with its `settings` as for `retoon.tile` |
 | `retoon.update()` | Draw the card(s) and the open full screen again, soon (not during this call) |
 | `retoon.settings` | The settings: saved values over the manifest's defaults |
 | `retoon.onSettings(fn)` | `fn()` is called after the user saved new settings; `retoon.settings` already has them |
+| `retoon.theme` | `"day"` or `"night"`: the theme the screen shows now (Screen, Theme). For an app's own colours that have no theme name: `const gas = retoon.theme === "day" ? "#b35c00" : "#ff9800"`. When the theme switches, the cards are made again, so the app draws again with the new value. Level 13 |
 | `retoon.watch(ids, fn)` | Keep these entities up to date: Home Assistant entities, `mqtt.*` and the Toon's own `toon.*`. `fn(id)` is called when the state or an attribute of one changes (attributes from level 7, before only the state). A new call replaces the list |
 | `retoon.state(id)` | `{ state, value, unit, name, attributes }`, or `null` when unknown. `state` is the text, `value` the state as a number (`NaN` if it is not one), `unit` the unit or `null`, `name` the friendly name. Only entities in a `watch` list are kept up to date |
 | `retoon.fetch(url, opts)` | http or https. `opts`: `method`, `headers` (object), `body` (string), `timeout` (seconds, 1–120, default 30), and for HTTP authentication `user`, `password` and `auth` (`"basic"`, `"digest"` or `"any"`, the default when a user is given). A Promise of `{ status, text, headers }` (`headers`: the answer's, names in lower case; level 4). It resolves for every HTTP status (check `status`) and rejects only when there was no answer. At most 4 MB |
@@ -249,13 +280,13 @@ Positions are in pixels of the screen as if it is 1024 wide; on a Toon 1
 | `el.box(opts)` | A rectangle, for backgrounds, bars and groups |
 | `el.text(string, opts)` | Text. `font`, `textAlign` (`left`, `center`, `right`; needs `w`) |
 | `el.button(label, opts, fn)` | A button, 48 px high; `fn()` on a tap |
-| `el.icon("mdi:name", opts)` | A [Material Design icon](https://pictogrammers.com/library/mdi/); `size`: `small` (26 px), `mid` (32), `big` (48) |
+| `el.icon("mdi:name", opts)` | A [Material Design icon](https://pictogrammers.com/library/mdi/); `size`: `small` (26 px), `mid` (32), `big` (48); from level 14 also a number: `96` and `144` give large icons (for a weather symbol or a status on a page of its own), a smaller number the nearest of the three |
 | `el.circle(opts)` | `x`, `y` are the centre, `r` the radius; from level 9 `el.set({ x, y, r })` keeps them that (before, `el.set` took `x`, `y` as its top left) |
 | `el.arc(opts)` | A part of a ring, drawn as one object: a meter's band, the filled part of a gauge, a progress ring. `x`, `y` its centre, `r` the middle of the band (default 50), `width` the band (default 8), `start` and `end` in degrees: 0 is to the right and it goes clockwise, so 180 to 360 is the upper half ring (the default) and 0 to 360 a whole ring; `end` at or before `start` shows nothing. `color` (default `accent`), `opacity` (0–1), `rounded: true` for round ends (default square). `el.set` changes any of these and keeps the others: `fill.set({ end: 180 + 180 * fraction })` moves a meter's fill. Much lighter than building a ring from many short lines, which is slow on a Toon 1. Level 12 |
 | `el.line([x1, y1, x2, y2, ...], opts)` | A line through these points (at least two), with round ends; `width` (default 2), `color`, `opacity`. From level 9 `el.set({ points: [...] })` moves it: a clock's hand or a meter's needle is one line, moved by giving its new end points |
 | `el.flow(opts)` | Dots moving from `x1, y1` to `x2, y2` by themselves; `speed` in pixels a second (below 0 the other way, 0 still), `gap` (30), `size` (8), `color` |
 | `el.time(opts, fn)` | A time picker: an hour wheel and a minute wheel the user scrolls. `value` (`"HH:MM"`), `step` (minutes between the minute wheel's entries, a divisor of 60, default 1), `rows` (visible rows, 1–7, default 3), `font`. `fn("HH:MM")` is called after the user turns a wheel |
-| `el.image(opts)` | A picture from a URL: a JPEG (baseline, not progressive) or PNG, for example a camera snapshot. `url`, and for the request `user`, `password`, `auth`, `headers` as with `retoon.fetch`; `x`, `y`, `w`, `h` (fitted into `w` × `h` without growing, standard 320 × 240), `align`, `radius`; `every`: fetch a new one that often (seconds, at least 2) while it is on the screen. A picture is kept per URL and size, so drawing again shows it at once. Keep pictures small (640 pixels wide is plenty). Level 6. From level 8: `camera: "camera.door"` instead of `url`, a Home Assistant camera over the Toon's own connection, with no token (it must be in the manifest's `cameras`); `stream: true` for moving MJPEG video, from a `camera` or from a `url` that gives `multipart/x-mixed-replace`; `fps` at most that many frames a second (1–10, default 5). A stream runs only while the picture is on the screen. A 640 × 360 stream is about what a Toon manages: a Toon 2 shows 5 frames a second of it, a Toon 1 about 4. From ReToon 1.39 progressive JPEGs work too. From level 11 (ReToon 1.59), GIF pictures work too, including animated GIFs, through the same image function. GIF animation does not require an MJPEG stream. Cameras that Home Assistant only has as WebRTC (newer Google Nest cameras) give no picture |
+| `el.image(opts)` | A picture from a URL: a JPEG (baseline, not progressive) or PNG, for example a camera snapshot. `url`, and for the request `user`, `password`, `auth`, `headers` as with `retoon.fetch`; `x`, `y`, `w`, `h` (fitted into `w` × `h` without growing, standard 320 × 240), `align`, `radius`; `every`: fetch a new one that often (seconds, at least 2) while it is on the screen. A picture is kept per URL and size, so drawing again shows it at once. Keep pictures small (640 pixels wide is plenty). Level 6. From level 8: `camera: "camera.door"` instead of `url`, a Home Assistant camera over the Toon's own connection, with no token (it must be in the manifest's `cameras`); `stream: true` for moving MJPEG video, from a `camera` or from a `url` that gives `multipart/x-mixed-replace`; `fps` at most that many frames a second (1–10, default 5). A stream runs only while the picture is on the screen. A 640 × 360 stream is about what a Toon manages: a Toon 2 shows 5 frames a second of it, a Toon 1 about 4. From ReToon 1.39 progressive JPEGs work too. From level 11 (ReToon 1.59), GIF pictures work too, including animated GIFs, through the same image function. GIF animation does not require an MJPEG stream. Cameras that Home Assistant only has as WebRTC (newer Google Nest cameras) give no picture. From level 15, `camera` may also be a Home Assistant image entity (`"image.guest_wifi"`: a WiFi QR code, a vacuum's map), fetched the same way, always as a still picture. From level 13, `cover: true` fills the whole area (`w` × `h`) and cuts off what sticks out, around the middle, instead of fitting the whole picture inside it |
 | `el.onClick(fn)` | `fn()` when it is tapped |
 | `el.set(opts)` | Change something already drawn: its options, a text's `text`, a flow's `speed` or `color`, a time picker's `value` (without calling its `fn`). From level 9, on the `el` that `retoon.tile` gives: `bg`, `border`, `borderColor` and `radius` style the whole card (it is dark grey otherwise), for example `el.set({ bg: "#1d4e89" })`; on the `el` of `retoon.screen` the whole screen. Set it on each drawing: a drawing without it shows the standard colour again |
 
@@ -335,6 +366,9 @@ start it.
 | 10 | The manifest's `cardSettings`: settings per card, in `card.settings`; `retoon.screen`'s `fn` gets the tapped card too (ReToon 1.50 and later) |
 | 11 | `el.image` also decodes GIF pictures, including animation (ReToon 1.59 and later) |
 | 12 | `el.arc`: a part of a ring as one object, for meters and gauges (ReToon 1.66 and later) |
+| 13 | `retoon.theme`; `el.image({ cover: true })` (ReToon 1.85 and later) |
+| 14 | `el.icon` sizes `96` and `144`; sections and `showIf` in `settings` and `cardSettings` (ReToon 1.86 and later) |
+| 15 | `el.image({ camera })` also shows Home Assistant image entities (`image.*`), listed in `cameras` (ReToon 1.93 and later) |
 
 ## Trying it, and publishing it
 
