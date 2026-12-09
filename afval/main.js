@@ -1,8 +1,8 @@
 // Afvalkalender for ReToon. The card shows the next collection; the full screen
 // shows the next months. The next dates come from sensors that give
 // the days until the next collection: Afvalbeheer (attribute Days_until, date
-// in Sort_date as yyyymmdd) or Afvalwijzer (attribute
-// days_until_collection_date, date as the state). The following months come from a Home Assistant calendar entity
+// in Sort_date as yyyymmdd) or Afvalwijzer or Afvalinfo
+// (attribute days_until_collection_date, date as the state). The following months come from a Home Assistant calendar entity
 // (optional), read with retoon.call (calendar.get_events) over the Toon's own
 // connection to Home Assistant, so no token.
 
@@ -91,10 +91,37 @@ function nextOf(st) {
 	} else {
 		days = num(a.days_until_collection_date);
 		if (!isFinite(days)) return null;
-		const d = new Date(st.state);
-		if (isFinite(d.getTime())) date = d;
+		// a date as text is read by hand: new Date() guesses at "16-12-2026"
+		// differently per JavaScript engine (#42). Afvalinfo also has
+		// year_month_day_date; the days count settles day-month or month-day.
+		date = dateOf(a.year_month_day_date) || dateOf(st.state);
+		const due = inDays(days);
+		if (!date || Math.abs(date - due) > 36 * 3600 * 1000) date = due;
 	}
 	return { days: days, date: date };
+}
+
+// "2026-12-16" or "16-12-2026" (also with / or .) as a local date, or null;
+// a full timestamp ("2026-12-20T23:00:00+00:00", Afvalwijzer) is standard
+// and read as such, then taken as the local day
+function dateOf(v) {
+	if (typeof v !== "string") return null;
+	if (/^\s*\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v)) {
+		const t = new Date(v.trim());
+		return isFinite(t.getTime()) ? new Date(t.getFullYear(), t.getMonth(), t.getDate()) : null;
+	}
+	let m = v.match(/^\s*(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)/), y, mo, d;
+	if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+	else if ((m = v.match(/^\s*(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})(?!\d)/))) { y = +m[3]; mo = +m[2]; d = +m[1]; }
+	else return null;
+	const t = new Date(y, mo - 1, d);
+	return t.getFullYear() === y && t.getMonth() === mo - 1 && t.getDate() === d ? t : null;
+}
+
+// today plus a number of days, at midnight
+function inDays(n) {
+	const t = new Date();
+	return new Date(t.getFullYear(), t.getMonth(), t.getDate() + n);
 }
 
 // the streams that have a next collection, soonest first: { name, icon, color, days, date, index }
