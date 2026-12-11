@@ -12,6 +12,31 @@ does not require Home Assistant or Hotspot Manager. The password is stored in
 the app's secret setting. Treat the displayed QR and backups of the app settings
 as credentials. Requires ReToon app API 16.
 
+## Eigen code en QR-code (vast)
+
+Onder **Apps → Gastwifi** kun je zelf bepalen wat de kaart toont:
+
+- **Vaste code op de kaart**: de tekst die de knop **Code** onder de
+  QR-code toont als je erop tikt.
+- **Vaste QR-inhoud**: de tekst waarvan de Toon zelf een QR-code tekent
+  (`el.qr`), bijvoorbeeld `WIFI:T:WPA;S:netwerk;P:wachtwoord;;` voor een
+  wifi-netwerk, of een webadres. Ten hoogste 1024 bytes. Laat je dit leeg,
+  dan maakt de app de QR-code van de netwerknaam en het wachtwoord hierboven,
+  als die zijn ingevuld.
+
+Staat één van de twee ingevuld, dan **overrulet dat de voucher en de vaste
+QR van hierboven**: alle Gastwifi-kaarten op die Toon tonen dan je eigen code
+en QR-code, zonder de knoppen Bijwerken en Nieuwe voucher. Maak beide velden
+leeg om terug te gaan. De titel komt uit de **Titel** van de kaart, anders de
+netwerknaam hierboven, anders "Gastwifi".
+
+De vaste code staat niet los op de kaart. Onder de QR-code staat de knop
+**Code**: tik erop en de knop toont 30 seconden de code zelf. Tik nog eens om
+hem eerder te verbergen.
+
+De QR-inhoud is een geheim veld, omdat er een wachtwoord in kan staan. Wie de
+kaart ziet, kan de QR-code wel scannen.
+
 ## UniFi voucher mode
 
 De gastwifi-voucher uit de Home Assistant-integratie **UniFi Hotspot Manager**

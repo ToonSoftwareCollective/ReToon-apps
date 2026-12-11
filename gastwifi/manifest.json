@@ -1,17 +1,19 @@
 {
   "id": "gastwifi",
   "name": "Gastwifi",
-  "version": "1.0.3",
+  "version": "1.2.1",
   "api": 16,
   "main": "main.js",
-  "description": "Display a static guest Wi-Fi QR code or a UniFi Hotspot Manager voucher from Home Assistant. Requires ReToon app API 16.",
+  "description": "Display a guest Wi-Fi code and QR code you set yourself, a static guest Wi-Fi QR code or a UniFi Hotspot Manager voucher from Home Assistant. Requires ReToon app API 16.",
   "author": "Joost van der Kuijp",
   "services": ["button.press"],
   "cameras": ["image.*"],
   "tile": { "height": 360 },
   "settings": [
     { "key": "wifiSsid", "label": "Guest Wi-Fi network name (optional)", "type": "text", "default": "" },
-    { "key": "wifiPassword", "label": "Guest Wi-Fi WPA password", "type": "secret", "default": "" }
+    { "key": "wifiPassword", "label": "Guest Wi-Fi WPA password", "type": "secret", "default": "" },
+    { "key": "staticCode", "label": "Vaste code op de kaart (leeg = geen); overrulet de voucher", "type": "text", "default": "" },
+    { "key": "staticQr", "label": "Vaste QR-inhoud, bijv. WIFI:T:WPA;S:netwerk;P:wachtwoord;; (leeg = netwerknaam en wachtwoord hierboven); overrulet de voucher", "type": "secret", "default": "" }
   ],
   "cardSettings": [
     { "key": "voucher", "label": "Voucher-sensor (sensor.…_voucher)", "type": "entity", "default": "" },
