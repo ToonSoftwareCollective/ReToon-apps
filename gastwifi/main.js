@@ -139,7 +139,7 @@ function drawQr(el, text, x, y, side) {
 	try {
 		el.qr({ text, x, y, w: side });
 	} catch (err) {
-		el.text("QR-inhoud te lang of ongeldig", { x, y: y + side / 2 - 10, w: side, textAlign: "center", color: "bad", font: "small" });
+		el.text("QR content too long or invalid", { x, y: y + side / 2 - 10, w: side, textAlign: "center", color: "bad", font: "small" });
 	}
 }
 
@@ -196,7 +196,7 @@ function ownStatic(el, s, full) {
 	const side = text ? Math.floor(Math.min(el.width, room)) : 0;
 	const bw = Math.min(el.width, Math.max(200, side));
 	if (text && side >= 120) drawQr(el, text, Math.floor((el.width - side) / 2), 40, side);
-	else if (text) el.text("Open deze kaart voor de QR-code", { x: 0, y: 40 + room / 2 - 10, w: el.width, textAlign: "center", color: "muted", font: "small" });
+	else if (text) el.text("Open this card to enlarge the QR code", { x: 0, y: 40 + room / 2 - 10, w: el.width, textAlign: "center", color: "muted", font: "small" });
 	const y = text ? 40 + side + 12 : Math.floor((el.height - 48) / 2);
 	el.button(shown ? code : "Code", { x: Math.floor((el.width - bw) / 2), y, w: bw }, toggleReveal);
 }

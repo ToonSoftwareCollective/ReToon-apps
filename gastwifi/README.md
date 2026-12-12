@@ -12,30 +12,27 @@ does not require Home Assistant or Hotspot Manager. The password is stored in
 the app's secret setting. Treat the displayed QR and backups of the app settings
 as credentials. Requires ReToon app API 16.
 
-## Eigen code en QR-code (vast)
+## Own fixed code and QR content
 
-Onder **Apps → Gastwifi** kun je zelf bepalen wat de kaart toont:
+Under **Apps → Gastwifi** you can decide yourself what the card shows:
 
-- **Vaste code op de kaart**: de tekst die de knop **Code** onder de
-  QR-code toont als je erop tikt.
-- **Vaste QR-inhoud**: de tekst waarvan de Toon zelf een QR-code tekent
-  (`el.qr`), bijvoorbeeld `WIFI:T:WPA;S:netwerk;P:wachtwoord;;` voor een
-  wifi-netwerk, of een webadres. Ten hoogste 1024 bytes. Laat je dit leeg,
-  dan maakt de app de QR-code van de netwerknaam en het wachtwoord hierboven,
-  als die zijn ingevuld.
+- **Fixed code on the card**: the code shown by the **Code** button under
+  the QR code.
+- **Fixed QR content**: text the Toon turns into a QR code itself (`el.qr`),
+  for example `WIFI:T:WPA;S:network;P:password;;` for a Wi-Fi network, or a
+  web address. At most 1024 bytes. Left empty, the app builds the QR code
+  from the network name and password above, when those are set.
 
-Staat één van de twee ingevuld, dan **overrulet dat de voucher en de vaste
-QR van hierboven**: alle Gastwifi-kaarten op die Toon tonen dan je eigen code
-en QR-code, zonder de knoppen Bijwerken en Nieuwe voucher. Maak beide velden
-leeg om terug te gaan. De titel komt uit de **Titel** van de kaart, anders de
-netwerknaam hierboven, anders "Gastwifi".
+When either is set, it **overrides the voucher and the static QR above**:
+every Gastwifi card on that Toon shows your own QR code with the **Code**
+button, and without the Update and New voucher buttons. Clear both fields to
+go back. The title comes from the card's **Title**, else the network name
+above, else "Gastwifi".
 
-De vaste code staat niet los op de kaart. Onder de QR-code staat de knop
-**Code**: tik erop en de knop toont 30 seconden de code zelf. Tik nog eens om
-hem eerder te verbergen.
-
-De QR-inhoud is een geheim veld, omdat er een wachtwoord in kan staan. Wie de
-kaart ziet, kan de QR-code wel scannen.
+The code is not shown on the card by itself: tap **Code** and the button
+shows the code for 30 seconds; tap again to hide it sooner. Both fields are
+secret settings, so the web interface and setting exports do not show them in
+plain text. Anyone who can see the card can still scan the QR code.
 
 ## UniFi voucher mode
 
