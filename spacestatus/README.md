@@ -15,8 +15,10 @@ kaart opent een volledig scherm met de hele lijst.
 - Lukt het ophalen van één space niet (adres fout, server onbereikbaar),
   dan blijft die space gewoon in de lijst staan met een grijs vraagteken, in
   plaats van de hele kaart te laten mislukken.
-- De lijst wordt elke 2 minuten opnieuw opgehaald; bij meer dan 4 spaces
-  gebeurt dat in groepjes van 4 tegelijk.
+- Een kaart haalt alleen de feed op van de space die op die kaart staat. De
+  hele lijst wordt alleen opgehaald terwijl het volledige scherm open is.
+  Het verversingsinterval is in te stellen bij Apps (standaard 5 minuten,
+  minimaal 1); bij meer dan 4 spaces gaat dat in groepjes van 4 tegelijk.
 
 ## Instellen
 
@@ -31,6 +33,12 @@ NURDspace, Pixelbar, RevSpace, TkkrLab) — voeg toe of verwijder naar wens.
 Zoek je het adres van een andere space: op
 [directory.spaceapi.io](https://directory.spaceapi.io/) staat een overzicht,
 of kijk op de eigen website van de space naar "SpaceAPI" of "spacestate".
+
+### Verversingsinterval
+
+Bij **Verversingsinterval** vul je in om de hoeveel minuten de feeds
+opnieuw opgehaald worden. Standaard is dat 5 minuten; de minimumwaarde is
+1 minuut.
 
 ### Welke space op deze kaart (per kaart)
 
@@ -66,8 +74,7 @@ tools/push-app.sh <ip-van-de-toon> spacestatus
 
 ## Teststatus
 
-Getest op een Toon 2 (1024×600, i.MX6 SoloX). Nog niet getest op een Toon 1
-(800×480) — dat moet gebeuren voordat deze app naar de catalogus gaat.
+Getest op een Toon 2 (1024×600, i.MX6 SoloX) en een Toon 1 (800×480).
 
 ## Licentie
 
