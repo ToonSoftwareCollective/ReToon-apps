@@ -235,10 +235,10 @@ function drawTile(el, card) {
 	el.icon(sp.open === null ? "mdi:help-circle-outline" : sp.open ? "mdi:lock-open-variant" : "mdi:lock",
 		{ x: 0, y: 0, size: "mid", color });
 	el.text(sp.name, { x: 46, y: 6, color: "muted" });
+	if (sp.since)
+		el.text("sinds " + formatSince(sp.since), { x: 0, y: -38, align: "bottom-left", font: "small", color: "muted" });
 	el.text(sp.open === null ? "Onbekend" : sp.open ? "Open" : "Gesloten",
 		{ x: 0, y: 0, align: "bottom-left", font: "mid", color });
-	if (sp.since)
-		el.text("sinds " + formatSince(sp.since), { x: 0, y: 0, align: "bottom-right", font: "small", color: "muted" });
 }
 
 function drawScreen(el) {
