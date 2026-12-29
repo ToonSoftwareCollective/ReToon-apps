@@ -1,10 +1,10 @@
 {
   "id": "snapshotcamera",
   "name": "SnapshotCamera",
-  "version": "1.3.1",
+  "version": "1.4.1",
   "api": 13,
   "main": "main.js",
-  "description": "Een of twee camera's via de Home Assistant-systeemkoppeling. Kies standaardcamera's onder Apps of een eigen cameralijst per kaart. De kaart toont het beeld met instelbare rand en optioneel uitvullen, met de naam en status eroverheen; detailvideo is per kaart instelbaar. Interval en fps zijn gedeeld. Vereist ReToon 1.85 of hoger.",
+  "description": "Een of twee camera's via de Home Assistant-systeemkoppeling. Kies camera's en optioneel MJPEG per kaart; titel en status zijn op de kaart afzonderlijk te verbergen. Rand en uitvullen bepalen het beeldoppervlak. Interval en fps zijn gedeeld. Vereist ReToon 1.85 of hoger.",
   "author": "dEADkIRK",
   "cameras": [
     "camera.*"
@@ -51,7 +51,7 @@
     },
     {
       "key": "stream",
-      "label": "Bewegend beeld alleen in detailscherm (MJPEG)",
+      "label": "Bewegend beeld in detailscherm (MJPEG)",
       "type": "bool",
       "default": false
     },
@@ -59,13 +59,13 @@
       "key": "fps",
       "label": "Beelden per seconde bij MJPEG (1–10)",
       "type": "number",
-      "default": 5
+      "default": 2
     },
     {
       "key": "border",
       "label": "Rand rond het beeld (pixels)",
       "type": "number",
-      "default": 8
+      "default": 0
     },
     {
       "key": "fill",
@@ -89,6 +89,34 @@
         }
       ],
       "default": []
+    },
+    {
+      "key": "cardTileMode",
+      "label": "Beeld op de kaart",
+      "type": "select",
+      "options": [
+        {
+          "value": "snapshot",
+          "label": "Snapshots"
+        },
+        {
+          "value": "mjpeg",
+          "label": "Bewegend beeld (MJPEG, meer processor/netwerk)"
+        }
+      ],
+      "default": "snapshot"
+    },
+    {
+      "key": "cardShowTitle",
+      "label": "Cameranaam en icoon op de kaart tonen",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "cardShowStatus",
+      "label": "Statusbalk op de kaart tonen",
+      "type": "bool",
+      "default": true
     },
     {
       "key": "cardDetailMode",
