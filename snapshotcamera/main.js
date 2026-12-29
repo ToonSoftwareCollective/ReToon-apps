@@ -48,14 +48,14 @@ function interval(settings) {
     return bounded(settings.every, 5, 2, 300);
 }
 
-// Pixels between the card edge and the picture (the new border setting).
+// Pixels between the panel edge and the picture.
 function imageBorder(settings) {
-    return bounded(settings.border, 8, 0, 200);
+    return bounded(settings.border, 0, 0, 200);
 }
 
 // MJPEG frame rate, clamped to 1-10.
 function frameRate(settings) {
-    return Math.round(bounded(settings.fps, 5, 1, 10));
+    return Math.round(bounded(settings.fps, 2, 1, 10));
 }
 
 // Best display name: the card's custom name, then HA's, then a fallback.
@@ -118,7 +118,7 @@ function remember(settings) {
 // Draw one camera panel: the picture with the name and the status over it,
 // or a placeholder text when no picture can be shown.
 function panel(el, settings, id, index, x, width, height, large) {
-    const streaming = large && detailVideo(settings); // MJPEG is a full-screen option only
+    const streaming = large ? detailVideo(settings) : settings.cardTileMode === "mjpeg";
     const valid = validCamera(id);
     const state = valid ? retoon.state(id) : null;
     const box = el.box({ x, y: 0, w: width, h: height, bg: large ? "background" : "card",
@@ -139,10 +139,13 @@ function panel(el, settings, id, index, x, width, height, large) {
         // align centers the picture in the panel; on the full screen the area's
         // middle sits 9 px under the panel's (52 above, 34 below), hence the
         // 9 px offset. x and y would be offsets from that spot, not positions.
-        const image = { camera: id, w: Math.max(1, Math.min(area.w, 640)),
-            h: streaming ? Math.min(area.h, 360) : area.h, align: "center" };
+        const cover = !large && settings.fill;
+        // A filled tile needs its actual display size: capping the image box
+        // at 640 pixels left empty space on wider cards even with cover on.
+        const image = { camera: id, w: cover ? area.w : Math.max(1, Math.min(area.w, 640)),
+            h: cover ? area.h : streaming ? Math.min(area.h, 360) : area.h, align: "center" };
         if (large) image.y = 9;
-        if (!large && settings.fill) image.cover = true;
+        if (cover) image.cover = true;
         if (streaming) {
             image.stream = true;
             image.fps = frameRate(settings);
@@ -165,11 +168,15 @@ function panel(el, settings, id, index, x, width, height, large) {
     } else if (drawn) {
         // translucent strips in the theme's own background colour keep the name
         // and the status readable over the picture, in Day and in Night
-        box.box({ x: area.x, y: area.y, w: area.w, h: 34, bg: "background", opacity: 0.45 });
-        box.icon("mdi:video", { x: area.x + 10, y: area.y + 4, size: "small", color: "accent" });
-        box.text(name, { x: area.x + 44, y: area.y + 7, w: Math.max(0, area.w - 56), font: "head" });
-        box.box({ x: area.x, y: area.y + area.h - 23, w: area.w, h: 24, bg: "background", opacity: 0.45 });
-        box.text(status, { x: area.x + 10, y: area.y + area.h - 20, font: "small" });
+        if (settings.cardShowTitle !== false) {
+            box.box({ x: area.x, y: area.y, w: area.w, h: 34, bg: "background", opacity: 0.45 });
+            box.icon("mdi:video", { x: area.x + 10, y: area.y + 4, size: "small", color: "accent" });
+            box.text(name, { x: area.x + 44, y: area.y + 7, w: Math.max(0, area.w - 56), font: "head" });
+        }
+        if (settings.cardShowStatus !== false) {
+            box.box({ x: area.x, y: area.y + area.h - 23, w: area.w, h: 24, bg: "background", opacity: 0.45 });
+            box.text(status, { x: area.x + 10, y: area.y + area.h - 20, font: "small" });
+        }
     } else {
         box.text(name, { x: 12, y: 10, w: Math.max(0, width - 24), font: "head" });
         box.text(status, { x: 12, y: height - 26, font: "small", color: "muted" });
@@ -182,7 +189,7 @@ function panel(el, settings, id, index, x, width, height, large) {
 }
 
 function draw(el, full, settings) {
-    // Include the card's own background/padding and the gap between panels.
+    // Draw the card background; each picture supplies its own optional border.
     // The tile keeps the standard dark grey card with rounded corners; the
     // full screen is black.
     el.set({ bg: full ? "background" : "card", border: 0, radius: full ? 0 : 16 });
@@ -191,7 +198,7 @@ function draw(el, full, settings) {
     const focus = selected && selected.key === settingsKey(settings) && selected.index < ids.length
         ? selected.index : 0; // keep the camera the tap chose while the full screen is open
     const shown = full ? [focus] : ids.map((_, index) => index); // panel indexes to draw
-    const gap = 12; // pixels between side-by-side panels
+    const gap = 0; // the image border already supplies separation when wanted
     const width = (el.width - gap * (shown.length - 1)) / shown.length;
     shown.forEach((index, column) => panel(el, settings, ids[index], index, column * (width + gap),
         width, Math.max(100, el.height), full));
