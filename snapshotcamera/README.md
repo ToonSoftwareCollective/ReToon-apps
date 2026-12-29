@@ -1,93 +1,132 @@
 # SnapshotCamera
 
-Een of twee camera's via de Home Assistant-systeemkoppeling. De kaart toont snapshots of optioneel MJPEG; tik op een camera voor alleen dat beeld in details, met een onafhankelijk instelbare beeldmodus. Een geanimeerde GIF kan ook op de overzichtskaart bewegen, zie Beeldformaten en problemen. Vereist ReToon 1.85 of hoger / app-API 13. Versie 1.3.0 is getest op een Toon 1 met ReToon 1.101; zie hieronder voor de teststatus van 1.4.0.
+Een of twee Home Assistant-camera's op een ReToon-kaart, met snapshots of optioneel bewegend beeld (MJPEG). Tik op een camera om dat beeld afzonderlijk te openen. De beeldmodus van de kaart en die van het detailscherm zijn onafhankelijk.
 
-Sinds 1.2.3 gebruikt het overzicht de kaartkleur van het dashboard en de detailweergave de achtergrondkleur van het scherm. Zo blijven cameranamen en statustekst leesbaar in Dag en Nacht. Bestaande kaart- en appinstellingen blijven behouden.
+Vereist **ReToon 1.85 of hoger / app-API 13** en een werkende Home Assistant-systeemkoppeling. Er is geen apart camera-adres, HA-adres of token in de app nodig.
 
-Sinds 1.3.0 staan de naam en de status op een doorschijnende balk in de achtergrondkleur van het thema over het beeld, dus ook in Dag en Nacht leesbaar. De tegel heeft afgeronde hoeken. Twee instellingen onder Apps bepalen hoe het beeld op de tegel verschijnt:
+## Snel beginnen
 
-| Instelling | Werking |
+1. Open in de webinterface **Apps → SnapshotCamera** en kies **Camera 1**. Een camera moet in Home Assistant als `camera`-entiteit beschikbaar zijn.
+2. Vul eventueel een naam in. Zonder eigen naam gebruikt de app de vriendelijke naam uit Home Assistant.
+3. Voor één camera: schakel **Twee camera's tonen** uit. Voor twee camera's: schakel dit in en kies ook **Camera 2**.
+4. Voeg op een dashboardpagina een **App**-kaart toe en kies SnapshotCamera. Een lege lijst **Camera's van deze kaart** gebruikt de keuze onder Apps.
+5. Begin met **Snapshots**. Controleer of het beeld werkt voordat je op de kaart of in details MJPEG inschakelt.
+
+Tik bij twee camera's op het gewenste beeld: details toont die camera. Sluit details met de standaardknop van ReToon.
+
+## Instellingen onder Apps
+
+Deze waarden worden gedeeld door alle SnapshotCamera-kaarten, tenzij een kaart hieronder een eigen keuze biedt.
+
+| Instelling | Standaard | Werking |
+| --- | --- | --- |
+| Camera 1 / Camera 2 | Leeg | De standaardcamera's. Kies bestaande HA-camera-entiteiten. |
+| Naam camera 1 / Naam camera 2 | Leeg | Optionele eigen naam; leeg gebruikt de HA-naam. |
+| Twee camera's tonen | Aan | Bepaalt hoeveel gedeelde camera's worden getoond. Heeft geen invloed op een kaart met een eigen cameralijst. |
+| Snapshots verversen na seconden | 5 | Bereik 2–300 seconden. Geldt voor snapshots op de kaart en in details, niet voor MJPEG. |
+| Bewegend beeld in detailscherm (MJPEG) | Uit | Standaardmodus voor details. Schakelt geen video op de kaart in. |
+| Beelden per seconde bij MJPEG | 2 | Instelling 1–10, gedeeld door kaart en details. Dit verlaagt niet de fps of resolutie van de inkomende camerastream; zie Prestaties. |
+| Rand rond het beeld (pixels) | 0 | Bereik 0–200. Extra ruimte binnen elk camerapaneel, zowel op de kaart als in details. De buitenmarges van de dashboardkaart worden door ReToon bepaald. |
+| Uitvullen (links en rechts bijsnijden) | Uit | Alleen op de kaart. Uit: het hele beeld past, eventueel met lege balken. Aan: het beeld vult de beschikbare ruimte; afhankelijk van de verhoudingen vallen randen van het beeld af. Details blijft het hele beeld tonen. |
+
+De standaardwaarden 0 pixels en 2 fps gelden vanaf 1.4.0. Eerder opgeslagen waarden, bijvoorbeeld rand 8 of 5 fps, worden niet overschreven.
+
+## Instellingen per kaart
+
+Bewerk de App-kaart op de dashboardpagina. De instellingen hieronder gelden alleen voor die kaart.
+
+| Instelling | Standaard | Werking |
+| --- | --- | --- |
+| Camera's van deze kaart | Lege lijst | Leeg neemt de gedeelde camera’s en namen over. Met één of twee rijen bepaalt deze lijst zelf het aantal camera's. De optionele naam per rij vervangt de HA-naam; leeg gebruikt de HA-naam van die camera, niet de gedeelde eigen naam. |
+| Beeld op de kaart | Snapshots | Kies snapshots of MJPEG op de kaart zelf. Dit staat los van de detailmodus. |
+| Cameranaam en icoon op de kaart tonen | Aan | Uit verbergt zowel naam/icoon als de doorschijnende titelbalk. De naam blijft in details zichtbaar. |
+| Statusbalk op de kaart tonen | Aan | Uit verbergt de snapshotinterval- of MJPEG-balk en de bijbehorende achtergrond. |
+| Beeld in detailscherm | Instelling onder Apps volgen | Of kies voor deze kaart expliciet Snapshots of MJPEG. |
+
+Bij een ontbrekende of onbeschikbare camera blijft de hulptekst zichtbaar, ook als titel en status zijn verborgen. De schakelaars verwijderen alleen de balken van de app: tijdstempels en namen die de camera zelf in het beeld zet, blijven zichtbaar.
+
+Er blijft **4 pixels tussenruimte tussen twee camerapanels**, ook met rand 0. Zo lopen beelden en namen niet in elkaar over. De ingestelde beeldrand komt daar aan beide kanten bij.
+
+## Voorbeelden
+
+- **Groot beeld zonder appteksten:** rand 0, titel en status uit. Zet uitvullen aan als bijsnijden gewenst is. Ook op brede kaarten gebruikt uitvullen het hele beschikbare beeldoppervlak.
+- **Rustige kaart, video na een tik:** Beeld op de kaart = Snapshots; Beeld in detailscherm = MJPEG.
+- **Bewegend beeld op de kaart:** Beeld op de kaart = MJPEG. Begin met één camera, een kleine substream en een lage bron-fps. Details kan desgewenst op Snapshots blijven staan.
+- **Verschillende camera's op verschillende kaarten:** vul op elke kaart de eigen cameralijst in. De camera's, namen en beeldmodi zijn per kaart; het snapshotinterval, de MJPEG-fps, de rand en uitvullen blijven gedeeld.
+
+## Prestaties, vooral op een Toon 1
+
+De fps-instelling van de app is bedoeld om het decoderen te beperken. De Toon moet de inkomende stream nog steeds ontvangen en verwerken. Alleen de app op 1 fps zetten maakt een camerastream van 10 fps daarom niet even licht als een bron die zelf 1 fps levert. De werkelijk getoonde snelheid hangt af van bron, instellingen en beschikbare processortijd.
+
+**Aanbevolen startpunt voor een Toon 1:** één substream van 320 × 180 op 1 fps, ingesteld in de camera of de streamserver, en ook 1 fps onder Apps. Twee streams, grotere beelden of andere actieve kaarten kunnen meer belasting geven. Vergroot pas daarna stap voor stap de resolutie of snelheid. Snapshots zijn een alternatief; het minimuminterval daarvan is 2 seconden.
+
+IgorYbema mat de MJPEG-speler op een Toon 1 met een teststream. In rust was ongeveer 66% van de processor vrij:
+
+| Teststream en vermelde spelerinstelling | Getoonde beelden/s | Processor vrij |
+| --- | --- | --- |
+| 320 × 180, 1 beeld/s | 1,0 | 44% |
+| 320 × 180, 2 beelden/s | 1,9 | 22% |
+| 320 × 180, 10 beelden/s; speler op 1 fps | 1,3 | 14% |
+| 640 × 360, 1 beeld/s | 1,0 | 19% |
+
+Bron: [meting bij PR #55](https://github.com/ToonSoftwareCollective/ReToon-apps/pull/55#issuecomment-8189985798). Dit is een meting van de speler, geen prestatietest van het volledige SnapshotCamera-dashboard op iedere Toon 1. De cijfers zijn geen gegarandeerde framerate of resterende processortijd voor andere camera's. Ze laten vooral zien waarom een kleine, trage bron belangrijk is.
+
+Zonder uitvullen begrenst de app de beeldbreedte op 640 pixels en de MJPEG-hoogte op 360. Een uitgevulde kaart gebruikt het volledige beschikbare kaartoppervlak, ook op bredere kaarten; dat kan meer decodeerwerk kosten. Deze weergavematen begrenzen de inkomende stream niet.
+
+ReToon opent beelden en streams alleen terwijl ze zichtbaar zijn en regelt opnieuw verbinden. De app maakt geen eigen timer die frames blijft ophalen of voor elk frame de kaart opnieuw tekent.
+
+## Beeldformaten en problemen oplossen
+
+SnapshotCamera gebruikt de native beeldweergave van ReToon: baseline/progressive JPEG, PNG, GIF inclusief animatie, en MJPEG. Het moet het echte formaat zijn; een bestandsnaam of Content-Type aanpassen converteert geen beeld.
+
+| Probleem | Controleer |
 | --- | --- |
-| Rand rond het beeld (pixels) | Afstand tussen de kaarrand en het beeld, standaard 0 vanaf 1.4.0. Met 0 reikt het beeld tot de kaarrand. |
-| Uitvullen (links en rechts bijsnijden) | Standaard uit: het hele beeld past binnen het oppervlak, met eventueel lege balken. Aan: het beeld wordt rond het midden bijgesneden zodat het het oppervlak volledig vult. |
+| Geen camera ingesteld | Kies een camera onder Apps, of vul de eigen cameralijst van de kaart in. Schakel een onnodige tweede gedeelde camera uit. |
+| Wachten op camera / Controleer camerakeuze | Controleer de HA-systeemkoppeling en of de gekozen entiteit bestaat. Een nog onbekende entiteit wordt gevolgd, zodat het beeld kan verschijnen zodra HA de gegevens levert. |
+| Camera niet beschikbaar | Controleer de beschikbaarheid in HA. De app probeert een als onbekend of onbeschikbaar gemelde camera niet als beeld te tonen. |
+| Entiteit bestaat maar beeld blijft leeg | Controleer of HA van deze camera een snapshot of MJPEG kan leveren. De app heeft geen betrouwbare laad-/decodeerfoutcallback en schakelt niet automatisch van een mislukte stream naar snapshots terug. |
+| Snapshots werken, MJPEG niet | Kies Snapshots voor de betreffende kaart/detailmodus. Niet iedere camera-integratie biedt MJPEG via HA aan. |
+| MJPEG hapert of de Toon wordt traag | Verlaag eerst resolutie én fps van de bron; verlaag ook de app-fps, gebruik één camera of kies snapshots. |
+| Lege balken rond het beeld | Bij passende weergave kan dat nodig zijn om het hele beeld te tonen. Rand 0 verwijdert de extra app-rand; uitvullen vult de beeldruimte door bij te snijden. |
+| Tekst blijft zichtbaar na titel/status uit | Mogelijk zit die tekst al in het camerabeeld. Alleen de camera-instellingen kunnen die overlay verwijderen. |
 
-De combinatie rand 8 en uitvullen uit toont het hele beeld zoals in 1.2.3; voor een volledig gevulde tegel kies je rand 0 met uitvullen aan. De rand geldt ook voor het detailscherm; uitvullen werkt alleen op de tegel, want het detailscherm toont altijd het hele beeld, onder de banner met de appnaam en de Sluiten-knop. Door de hogere API-eis (13) is ReToon 1.85 of hoger nodig.
+WebRTC-only camera's worden via deze beeld-API niet ondersteund. De app is ook geen rechtstreekse RTSP- of ONVIF-client; laat Home Assistant een bruikbare camera-entiteit aanbieden.
 
-## Nieuw in 1.4.0
+### Buienradar en andere geanimeerde GIF's
 
-Naar aanleiding van [verzoek #54](https://github.com/ToonSoftwareCollective/ReToon-apps/issues/54): titel/icoon en statusbalk kunnen per kaart uit, en MJPEG is optioneel op de kaart zelf. Bewegend beeld staat standaard uit. Er is geen vaste tussenruimte meer tussen twee camerapanels; de ingestelde beeldrand levert zo nodig de scheiding. Uitvullen gebruikt nu ook op brede kaarten de hele beeldruimte.
+De HA-Buienradarintegratie kan een geanimeerde GIF leveren, soms met een misleidende `image/jpeg`-header. Kies voor zowel kaart als details **Snapshots**. ReToon speelt de GIF zelf af; er is geen MJPEG-stream nodig.
 
-Nieuwe standaardinstellingen gebruiken rand 0 en maximaal 2 fps. Eerder opgeslagen rand- en fps-waarden blijven behouden. De naam- en statusbalk blijven standaard zichtbaar, dus een bestaande kaart schakelt niet vanzelf over naar een naamloos beeld of een stream. De minimumversie blijft ReToon 1.85 / API 13.
+GIF-animatie blijft ook in snapshotmodus bewegen. Het snapshotinterval bepaalt wanneer het bronbestand opnieuw wordt opgehaald, niet hoe snel de GIF afspeelt. De MJPEG-fps-instelling pauzeert of vertraagt een GIF niet. SnapshotCamera heeft geen eigen pauze- of stilstaand-frame-instelling voor GIF's. GIF-ondersteuning bestaat vanaf ReToon 1.59 / API 11 en valt dus binnen de minimumversie van deze app.
 
-Voor een rustig, groot beeld: kies rand 0, zet uitvullen aan als bijsnijden gewenst is en schakel titel/status op de kaart uit. De buitenmarges van de dashboardkaart worden door ReToon bepaald. Voor bewegend beeld op een Toon 1: begin met één kleine substream en 1 fps. Twee gelijktijdige streams kunnen het apparaat zwaarder belasten. De app maakt geen eigen beeldtimer; ReToon opent de stream alleen terwijl het beeld zichtbaar is en regelt opnieuw verbinden.
+## Bijwerken
 
-**Teststatus 1.4.0:** getest op een fysieke Toon 2 met ReToon 1.124: titel en status afzonderlijk verbergen, één/twee camera's, MJPEG op de kaart, onafhankelijke detailmodus en selectie van de tweede camera, brede uitvulling, ontbrekende camera en de bestaande rand-/pasmodus. De oorspronkelijke configuratie is na de test hersteld. Een Toon 1 was niet beschikbaar; daarvoor is geen framerate gemeten.
+- Bestaande app- en kaartinstellingen blijven behouden. De nieuwe kaartopties veranderen een bestaande kaart niet automatisch in een stream en verbergen niet vanzelf de teksten.
+- Bij twee camera's is de vaste tussenruimte in 1.4.1 4 pixels. De extra beeldrand blijft instelbaar.
+- De app wijzigt zelf geen dashboardbestanden en voert geen verborgen migratie uit.
 
-## Instellen
+### Alleen voor gebruikers van de oude 1.2.0-testversie
 
-Kies onder **Apps → SnapshotCamera** de standaardcamera's en namen, één/twee beelden, het snapshotinterval en de standaard voor detailvideo. Het interval (2–300 seconden, standaard 5) en de maximale MJPEG-snelheid (1–10 fps, standaard 2 vanaf 1.4.0) zijn gedeeld voor alle kaarten.
+Wie de testversie uit [PR #14](https://github.com/ToonSoftwareCollective/ReToon-apps/pull/14) gebruikte, kan nog oude velden in het dashboard hebben. Maak eerst een backup en wijzig alleen SnapshotCamera-kaarten:
 
-Voeg op een pagina een **App**-kaart toe en kies SnapshotCamera. De kaarteditor heeft deze instellingen:
+- Met `useCardSettings` uit: verwijder deze schakelaar en de oude kaartvelden `camera1`, `camera2`, `name1`, `name2`, `twoCameras`, `every`, `stream` en `fps`; de kaart volgt dan de gedeelde waarden.
+- Met `useCardSettings` aan: zet de gekozen camera's en namen om naar `cardCameras`, en `stream` naar `cardDetailMode` (`mjpeg` of `snapshot`). Verwijder daarna de oude velden en de schakelaar. Laat andere kaartgegevens en posities staan.
+- Vergelijk oude kaartintervallen/fps eerst: die snelheid is nu gedeeld onder Apps. Een bewust lege oude camerakeuze moet handmatig worden beoordeeld, omdat een lege nieuwe lijst juist overerving betekent.
 
-| Instelling | Gedrag |
-| --- | --- |
-| Camera's van deze kaart | Lege lijst gebruikt de standaardcamera's en namen onder Apps. Voeg één of twee camera's toe voor een onafhankelijke kaart. Elke rij heeft een optionele naam; leeg gebruikt de vriendelijke HA-naam van die eigen camera. |
-| Beeld in detailscherm | Kies **Instelling onder Apps volgen**, **Snapshots** of **Bewegend beeld (MJPEG)**. Zo kan één kaart video expliciet uitschakelen terwijl de gedeelde instelling aan staat, of andersom. |
-| Cameranaam en icoon op de kaart tonen | Standaard aan. Uit verbergt zowel naam/icoon als de doorschijnende titelbalk. Het detailscherm behoudt de naam. Tekst die de camera zelf in het beeld zet, blijft zichtbaar. |
-| Statusbalk op de kaart tonen | Standaard aan. Uit verbergt de snapshotinterval- of MJPEG-balk en de bijbehorende achtergrond. Configuratie- en beschikbaarheidsmeldingen blijven zichtbaar. |
-| Beeld op de kaart | **Snapshots** (standaard) of **Bewegend beeld (MJPEG)**. Staat los van de detailmodus. |
+Voor gebruikers van de officiële releases zonder deze testvelden is deze handmatige omzetting niet nodig.
 
-Het aantal eigen rijen bepaalt het aantal beelden: één rij geeft één camera, twee rijen geven twee camera's. Er is geen aparte hoofdschakelaar voor kaartinstellingen. Bij een lege lijst erft de kaart de volledige standaardselectie inclusief de bestaande namen. De overzichtskaart gebruikt haar eigen beeldmodus, onafhankelijk van de detailmodus. Sluit details met de standaardknop van ReToon.
+## Teststatus
 
-Geen apart HA-adres of token nodig: ReToon regelt de serververbinding en authenticatie. Alle persoonlijke publieke defaults zijn leeg. Kaartconfiguraties staan in dashboarddata; zet er geen geheimen in.
+- Eigen test van 1.4.0 op een Toon 2 met ReToon 1.124: losse titel/statusopties, één/twee camera's, veranderende MJPEG-beelden op de kaart, onafhankelijke detailmodus, selectie van de tweede camera, brede uitvulling, ontbrekende camera, bestaande rand-/pasmodus en herhaald wisselen.
+- De maintainer heeft 1.4.0 daarnaast op een Toon 2 geprobeerd en de werking van de nieuwe opties bevestigd; zie de gekoppelde PR-reactie.
+- 1.4.1: op de eigen Toon 2 met ReToon 1.124 gecontroleerd: twee beelden met 4 pixels tussenruimte, titel/status aan en uit, snapshots en bewegend beeld, één camera en het openen van de tweede camera in details. De oorspronkelijke configuratie is na de test hersteld.
+- Een eigen Toon 1 was niet beschikbaar. De afzonderlijke Toon 1-spelermetingen hierboven komen van de maintainer.
 
-## Wijzigingen naar aanleiding van de review
+## Ontwikkeling en privacy
 
-1. **Native kaartinstellingen:** tile en screen lezen rechtstreeks het door ReToon geleverde card.settings. De eigen schakelaar useCardSettings en settingsFor zijn verwijderd.
-2. **Geen botsende defaults:** settings bevat de gedeelde velden; cardSettings gebruikt uitsluitend cardCameras (default []) en cardDetailMode (default ""). De schema's hebben geen gedeelde sleutels. Leeg betekent overnemen van de standaard, niet leegmaken van de globale camerakeuze. Dit volgt het lijstpatroon van Sonos/cardPlayers.
-3. **Gedeelde snelheid:** interval en fps staan uitsluitend onder Apps. Kaarten hebben eigen camera's/namen/detailmodus, niet elk een aparte beeldsnelheid.
-4. **Meerdere kaarten:** klikselectie gebruikt de effectieve cameralijst en detailmodus. De watch-lijst blijft de ontdubbelde unie van de waargenomen camera's. Tekenen van een andere kaart verandert de geselecteerde detailcamera niet.
+Eén QuickJS-bestand (`main.js`) met `manifest.json`, deze README en LICENSE. Tile en details lezen het door ReToon samengevoegde `card.settings`. Het manifest staat configureerbare `camera.*`-entiteiten toe; de app gebruikt alleen de gekozen camera's. Er zijn geen aparte HA-services, zelf opgebouwde beeld-URL's of gelezen camera-access-tokens nodig.
 
-## Upgrade en eerdere testkaarten
+De watch-lijst is de ontdubbelde unie van de getekende cameraselecties. Alleen wijzigingen van naam of beschikbaarheid veroorzaken een redraw; native beelden regelen de frames. Omdat de API geen kaart-verwijdercallback heeft, kunnen oude metadata-contexten tot een appinstellingswijziging of herstart gevolgd blijven. Dat start geen beelden voor verwijderde kaarten.
 
-Gebruikers van de officiële 1.1.2-release behouden hun bestaande appinstellingen. Zij hebben nog geen oude kaartvelden uit de eerdere kaartinstellingen-PR en hoeven niets te migreren. De documentatie-update 1.2.2 wijzigt de werking en instellingen van 1.2.1 niet.
+De app maakt geen opnamen of eigen logbestanden. ReToon en HA houden hun eigen cache- en foutafhandeling. Deel geen camerabeelden, ondertekende URL's, apparaatlogs of persoonlijke configuraties in issues of PR's.
 
-Wie de eerdere 1.2.0-testversie uit [PR #14](https://github.com/ToonSoftwareCollective/ReToon-apps/pull/14) gebruikte, moet de opgeslagen kaartinstellingen omzetten voordat de nieuwe versie wordt gebruikt. De oude velden kunnen anders appwaarden blijven overschrijven, ook als het formulier ze niet meer toont. Maak eerst een backup en wijzig uitsluitend SnapshotCamera-kaarten:
-
-- Met oude useCardSettings uit: verwijder useCardSettings en de oude kaartvelden camera1, camera2, name1, name2, twoCameras, every, stream en fps. De kaart volgt weer de gedeelde waarden.
-- Met oude useCardSettings aan: zet de daadwerkelijk gekozen camera's en namen om naar cardCameras, en zet stream om naar cardDetailMode (mjpeg of snapshot). Verwijder daarna de negen oude velden. Behoud alle andere kaartgegevens en posities.
-- Afwijkende kaartintervallen/fps worden voortaan vervangen door de gedeelde Apps-waarden. Vergelijk ze vóór omzetting; overschrijf de globale waarden niet stilzwijgend. Een bewust lege oude camerakeuze vereist handmatige beoordeling, omdat een lege nieuwe lijst juist overerving betekent.
-
-De app kan zelf geen dashboardbestanden schrijven en voert geen verborgen migratie uit. De eerdere hoofdschakelaar blijft niet als compatibiliteitslaag in de runtime aanwezig.
-
-## Ontwikkelaars
-
-Eén QuickJS-bestand, main.js, plus manifest.json, README.md en LICENSE. De callbacks krijgen het native samengevoegde card.settings en geven dit expliciet door. Een pure camerafunctie kiest de eigen lijst of de gedeelde camera1/name1 en eventueel camera2/name2 uit datzelfde object; er wordt geen tweede configuratiebron beheerd.
-
-Het manifest declareert cameras: ["camera.*"] voor de configureerbare selectie. De app volgt en tekent alleen de gekozen camera's. Snapshots gebruiken el.image met camera en every; kaart en details gebruiken optioneel stream en fps. Geen extra HA-services, URL-constructie, eigen fetch- of tekentimers, tokens of beeld-URL-attributen.
-
-Watch-registratie wordt na tekenen samengevoegd; één kaart schrijft de andere niet uit. Alleen effectieve namen en beschikbaarheid veroorzaken een redraw. Omdat de API geen kaart-verwijdercallback heeft, kunnen metadata-contexten tot appinstellingswijziging of appherstart gevolgd blijven. Dit start geen beelden voor verwijderde kaarten: ReToon beheert alleen zichtbare afbeeldingen en streams.
-
-## Beeldformaten en problemen
-
-ReToon ondersteunt baseline/progressive JPEG en PNG, en MJPEG voor bewegend beeld. Vanaf **ReToon 1.59 / app-API 11** worden ook GIF-afbeeldingen ondersteund, inclusief animatie. Dit is een uitbreiding van ReToons decoder: SnapshotCamera gebruikt dezelfde native `el.image({ camera: ... })`-functie en heeft geen eigen GIF-decoder, URL of extra token nodig.
-
-De algemene minimumversie van de app is sinds 1.3.0 ReToon 1.85 / API 13; oudere versies laden de app niet. GIF-ondersteuning bestaat al sinds ReToon 1.59 / API 11 en is daarmee in elke versie van deze app beschikbaar. Alleen een extensie of Content-Type aanpassen converteert geen beeld.
-
-**Buienradar:** de Home Assistant-integratie levert een geanimeerde GIF, soms met de misleidende HTTP-header `image/jpeg`. Met ReToon 1.59 of hoger hoeft die niet meer vooraf te worden geconverteerd. Selecteer de radar als gewone camera en kies voor de kaart en het detailscherm **Snapshots**: ReToon kan de GIF zelf afspelen, zonder er een MJPEG-stream van te maken.
-
-**GIF-animatie is geen MJPEG.** De detailvideo-instelling bepaalt of SnapshotCamera een MJPEG-stream aanvraagt. Zij zet animatie in een GIF niet uit: een bewegende GIF kan dus ook op de overzichtskaart bewegen wanneer die snapshotverzoeken gebruikt. Het snapshotinterval bepaalt het opnieuw ophalen van het bronbestand; de app biedt geen eigen pauze- of stilstaand-frame-instelling voor GIF. De gedeelde fps-instelling wordt alleen bij een MJPEG-verzoek meegegeven, op de kaart én in details.
-
-De [release-opmerkingen van 1.59](https://github.com/ToonSoftwareCollective/ReToon-images/releases/tag/1.59) noemen de GIF-ondersteuning expliciet, inclusief Buienradar in SnapshotCamera. Deze documentatie-update voegt zelf geen beeldformaatondersteuning toe.
-
-WebRTC-only camera's worden via deze API niet ondersteund. Er is geen rechtstreekse RTSP-/ONVIF-client. Zonder uitvullen begrenst de app de beeldbreedte op 640 pixels en de MJPEG-hoogte op 360. Een uitgevulde kaart gebruikt het volledige beschikbare kaartoppervlak, ook op bredere kaarten; dat kan meer decodeerwerk kosten. Dit begrenst niet de inkomende streamresolutie of bandbreedte: kies daarvoor een kleinere substream in Home Assistant. De fps is een bovengrens voor decoderen, geen garantie. Verlaag fps of kies snapshots bij haperingen.
-
-Bij een leeg beeld: controleer HA-systeemkoppeling, camerakeuze en het echte beeldformaat. De image-API geeft geen betrouwbare laad-/foutcallback aan de app; er is daarom geen automatische stream-terugval of bevestiging van decodering op het scherm.
-
-De app maakt zelf geen opnamen of logbestanden. ReToon en Home Assistant houden hun eigen netwerk-/cache-/foutafhandeling. Deel geen camerabeelden, ondertekende URL's, apparaatlogs of persoonlijke instellingen bij publicatie.
-
-## Licentie
-
-GPL-2.0-or-later; zie LICENSE.
-
-Een ontbrekende camera-entiteit krijgt een aparte melding om de camerakeuze te controleren. Tijdens het verbinden wacht de kaart op de entiteitsgegevens; zodra die beschikbaar zijn verschijnt het beeld automatisch.
+GPL-2.0-or-later; zie [LICENSE](LICENSE).

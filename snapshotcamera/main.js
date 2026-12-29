@@ -198,7 +198,7 @@ function draw(el, full, settings) {
     const focus = selected && selected.key === settingsKey(settings) && selected.index < ids.length
         ? selected.index : 0; // keep the camera the tap chose while the full screen is open
     const shown = full ? [focus] : ids.map((_, index) => index); // panel indexes to draw
-    const gap = 0; // the image border already supplies separation when wanted
+    const gap = 4; // keep adjacent pictures and overlays visually separate
     const width = (el.width - gap * (shown.length - 1)) / shown.length;
     shown.forEach((index, column) => panel(el, settings, ids[index], index, column * (width + gap),
         width, Math.max(100, el.height), full));

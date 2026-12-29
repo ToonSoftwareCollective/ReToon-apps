@@ -44,6 +44,7 @@ assert.equal(render({cardTileMode: 'mjpeg', fps: 99}).images[0].fps, 10);
 assert.equal(render({every: 1}).images[0].every, 2);
 const both = {cardCameras: [{entity: 'camera.front', name: 'Front'}, {entity: 'camera.side', name: 'Side'}], cardTileMode: 'mjpeg', cardDetailMode: 'snapshot'};
 d = render(both); assert.equal(d.images.length, 2); assert(d.images.every(i => i.stream));
+assert(d.images.every(i => i.w === 498)); // 1000 pixels minus the four-pixel gap, split equally
 d.clicks[1](); d = render(both, true); assert.equal(d.images.length, 1); assert.equal(d.images[0].camera, 'camera.side'); assert(!d.images[0].stream);
 assert(watch.ids.includes('camera.front') && watch.ids.includes('camera.side'));
 d = render({cardCameras: [{entity: 'camera.missing'}], cardShowTitle: false, cardShowStatus: false, cardTileMode: 'mjpeg'});

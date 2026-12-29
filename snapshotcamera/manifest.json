@@ -1,7 +1,7 @@
 {
   "id": "snapshotcamera",
   "name": "SnapshotCamera",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "api": 13,
   "main": "main.js",
   "description": "Een of twee camera's via de Home Assistant-systeemkoppeling. Kies camera's en optioneel MJPEG per kaart; titel en status zijn op de kaart afzonderlijk te verbergen. Rand en uitvullen bepalen het beeldoppervlak. Interval en fps zijn gedeeld. Vereist ReToon 1.85 of hoger.",
