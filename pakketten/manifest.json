@@ -1,0 +1,33 @@
+{
+	"id": "pakketten",
+	"name": "Pakketten",
+	"version": "1.2.0",
+	"api": 9,
+	"main": "main.js",
+	"description": "Pakketten van PostNL, DHL, DPD, PDN Express, Dragonfly, GLS en Amazon die onderweg zijn, met bezorgtijd, en een melding op de Toon als er iets verandert. Heeft in Home Assistant voor elke bezorger de integratie van ha-parcel-integrations nodig. De sensoren worden vanzelf gevonden; kies ze hieronder alleen bij GLS, of als dat niet lukt.",
+	"author": "Cornelis",
+	"tile": { "height": 150 },
+	"settings": [
+		{ "key": "title", "label": "Titel op de kaart", "type": "text", "default": "Pakketten" },
+		{ "key": "notifyToday", "label": "Melding: pakket komt eraan (bezorger is onderweg)", "type": "bool", "default": true },
+		{ "key": "notifyDelivered", "label": "Melding: pakket is bezorgd", "type": "bool", "default": true },
+		{ "key": "notifyPickup", "label": "Melding: pakket ligt klaar om op te halen", "type": "bool", "default": true },
+		{ "key": "notifyNew", "label": "Melding: nieuw pakket aangemeld", "type": "bool", "default": false },
+		{ "key": "sound", "label": "Geluid bij een melding (nooit tussen 22:00 en 7:00)", "type": "select", "options": [ { "value": "none", "label": "Geen" }, { "value": "beep", "label": "Piep" }, { "value": "chime", "label": "Belletje" } ], "default": "chime" },
+		{ "key": "stay", "label": "Melding laten staan tot je erop tikt", "type": "bool", "default": false },
+		{ "key": "postnlIncoming", "label": "PostNL: inkomende pakketten (leeg = vanzelf)", "type": "entity", "default": "" },
+		{ "key": "postnlDelivered", "label": "PostNL: bezorgde pakketten (leeg = vanzelf)", "type": "entity", "default": "" },
+		{ "key": "dhlIncoming", "label": "DHL: inkomende pakketten (leeg = vanzelf)", "type": "entity", "default": "" },
+		{ "key": "dhlDelivered", "label": "DHL: bezorgde pakketten (leeg = vanzelf)", "type": "entity", "default": "" },
+		{ "key": "dpdIncoming", "label": "DPD: inkomende pakketten (leeg = vanzelf)", "type": "entity", "default": "" },
+		{ "key": "dpdDelivered", "label": "DPD: bezorgde pakketten (leeg = vanzelf)", "type": "entity", "default": "" },
+		{ "key": "pdnIncoming", "label": "PDN Express: inkomende pakketten (leeg = vanzelf)", "type": "entity", "default": "" },
+		{ "key": "pdnDelivered", "label": "PDN Express: bezorgde pakketten (leeg = vanzelf)", "type": "entity", "default": "" },
+		{ "key": "dragonflyIncoming", "label": "Dragonfly: inkomende pakketten (leeg = vanzelf)", "type": "entity", "default": "" },
+		{ "key": "dragonflyDelivered", "label": "Dragonfly: bezorgde pakketten (leeg = vanzelf)", "type": "entity", "default": "" },
+		{ "key": "glsIncoming", "label": "GLS: inkomende pakketten (zelf kiezen)", "type": "entity", "default": "" },
+		{ "key": "glsDelivered", "label": "GLS: bezorgde pakketten (zelf kiezen)", "type": "entity", "default": "" },
+		{ "key": "amazonIncoming", "label": "Amazon: inkomende pakketten (leeg = vanzelf)", "type": "entity", "default": "" },
+		{ "key": "amazonDelivered", "label": "Amazon: bezorgde pakketten (leeg = vanzelf)", "type": "entity", "default": "" }
+	]
+}
